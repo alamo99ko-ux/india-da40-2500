@@ -256,6 +256,16 @@ export interface TranslationBundle {
     text: string;
     printLink: string;
   };
+  sidebar: {
+    title: string;
+    langLabel: string;
+    sectionsLabel: string;
+    topLink: string;
+    collapseBtn: string;
+    expandBtn: string;
+    closeBtn: string;
+    openMobileBtn: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
@@ -550,6 +560,16 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       text: '인도 Diamond DA40 영구 독점판매권 투자 타당성 분석 보고서 · 기준일 2026년 11월 26일 · 환율 European Central Bank (ECB) 기준환율',
       printLink: '인쇄용 문서 출력',
     },
+    sidebar: {
+      title: '보고서 탐색',
+      langLabel: '언어 선택',
+      sectionsLabel: '목차 바로가기',
+      topLink: '맨 위로',
+      collapseBtn: '사이드바 접기',
+      expandBtn: '목차 · 언어',
+      closeBtn: '닫기',
+      openMobileBtn: '목차 · 언어',
+    },
   },
 
   en: {
@@ -843,6 +863,16 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       text: 'India Diamond DA40 Perpetual Distributorship Feasibility Memo · As of Nov 26, 2026 · FX Source: European Central Bank (ECB)',
       printLink: 'Print Executive Memo',
     },
+    sidebar: {
+      title: 'Quick Navigator',
+      langLabel: 'Language',
+      sectionsLabel: 'Sections',
+      topLink: 'Back to Top',
+      collapseBtn: 'Collapse',
+      expandBtn: 'Menu · Lang',
+      closeBtn: 'Close',
+      openMobileBtn: 'Menu · Lang',
+    },
   },
 
   zh: {
@@ -1135,6 +1165,16 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     footer: {
       text: '印度 Diamond DA40 永久独家经销权投资可行性报告 · 基准日 2026年11月26日 · 汇率来源：欧洲央行 (ECB)',
       printLink: '打印精简版报告',
+    },
+    sidebar: {
+      title: '报告导航',
+      langLabel: '切换语言',
+      sectionsLabel: '章节目录',
+      topLink: '返回顶部',
+      collapseBtn: '收起侧栏',
+      expandBtn: '目录 · 语言',
+      closeBtn: '关闭',
+      openMobileBtn: '目录 · 语言',
     },
   },
 };

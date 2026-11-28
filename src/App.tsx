@@ -6,6 +6,7 @@ import { MarketFleetChart } from './components/MarketFleetChart';
 import { FinancialSimulator } from './components/FinancialSimulator';
 import { ContractChecklist } from './components/ContractChecklist';
 import { ReportControlBar } from './components/ReportControlBar';
+import { FloatingSidebar } from './components/FloatingSidebar';
 
 const HERO_IMAGE = '/src/assets/images/hero_da40_hangar_1795839446749.jpg';
 const DA40_COCKPIT_IMAGE = '/src/assets/images/da40_cockpit_training_1795839446740.jpg';
@@ -14,6 +15,7 @@ const DA42_TRAINER_IMAGE = '/src/assets/images/da42_twin_trainer_1795839447120.j
 export default function App() {
   const [lang, setLang] = useState<Language>('ko');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('breakeven_20y');
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState<boolean>(true);
 
   const t = TRANSLATIONS[lang];
 
@@ -23,6 +25,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FBF9F5] text-[#1C1917]">
+      {/* Floating Sidebar (Desktop fixed right + Mobile/Tablet drawer) */}
+      <FloatingSidebar
+        lang={lang}
+        onChangeLang={setLang}
+        onPrint={handlePrint}
+        isDesktopOpen={isDesktopSidebarOpen}
+        onToggleDesktopOpen={() => setIsDesktopSidebarOpen((prev) => !prev)}
+      />
+
       {/* Top Bar Contract: Single row, 3 zones separated by gap-8 */}
       <header className="sticky top-0 z-30 border-b border-[#E7E2D8] bg-[#FBF9F5]/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4">
@@ -85,9 +96,10 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="mx-auto max-w-[1200px] px-6 pb-24 pt-8 lg:pt-10">
-        {/* Top Prominent Language Tabs + Quick Jump Bar */}
-        <ReportControlBar lang={lang} onChangeLang={setLang} variant="top" />
+      <div className={isDesktopSidebarOpen ? 'xl:pr-[248px] 2xl:pr-[220px]' : ''}>
+        <main id="top" className="mx-auto max-w-[1160px] px-6 pb-24 pt-8 lg:pt-10">
+          {/* Top Prominent Language Tabs + Quick Jump Bar */}
+          <ReportControlBar lang={lang} onChangeLang={setLang} variant="top" />
 
         {/* Hero Split */}
         <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
@@ -521,20 +533,21 @@ export default function App() {
             </div>
           </div>
         </section>
-      </main>
+        </main>
 
-      <footer className="border-t border-[#E7E2D8] bg-[#F3EFE7]/60">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-[#57534E]">
-          <p>{t.footer.text}</p>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="no-print font-medium text-[#1E3A8A] underline-offset-4 hover:underline"
-          >
-            {t.footer.printLink}
-          </button>
-        </div>
-      </footer>
+        <footer className="border-t border-[#E7E2D8] bg-[#F3EFE7]/60">
+          <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-[#57534E]">
+            <p>{t.footer.text}</p>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="no-print font-medium text-[#1E3A8A] underline-offset-4 hover:underline"
+            >
+              {t.footer.printLink}
+            </button>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
