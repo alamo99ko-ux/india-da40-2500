@@ -4,8 +4,14 @@ import {
   ChecklistImportance,
   ReviewStatus,
 } from '../data/reportData';
+import { Language, TRANSLATIONS } from '../data/i18n';
 
-const STATUS_OPTIONS: ReviewStatus[] = ['미확인', '검토 중', '확보 확인', '리스크 발견'];
+const STATUS_KEYS: { key: ReviewStatus; transKey: 'unverified' | 'reviewing' | 'confirmed' | 'risk' }[] = [
+  { key: '미확인', transKey: 'unverified' },
+  { key: '검토 중', transKey: 'reviewing' },
+  { key: '확보 확인', transKey: 'confirmed' },
+  { key: '리스크 발견', transKey: 'risk' },
+];
 
 function getStatusBadgeStyle(status: ReviewStatus) {
   switch (status) {
@@ -20,16 +26,22 @@ function getStatusBadgeStyle(status: ReviewStatus) {
   }
 }
 
-export function ContractChecklist() {
+interface ContractChecklistProps {
+  lang: Language;
+}
+
+export function ContractChecklist({ lang }: ContractChecklistProps) {
   const [filter, setFilter] = useState<'전체' | ChecklistImportance>('전체');
   const [statuses, setStatuses] = useState<Record<string, ReviewStatus>>(() =>
     Object.fromEntries(CONTRACT_CHECKLIST.map((item) => [item.id, item.defaultStatus]))
   );
 
+  const cl = TRANSLATIONS[lang].sec07;
+
   const visibleItems =
     filter === '전체'
-      ? CONTRACT_CHECKLIST
-      : CONTRACT_CHECKLIST.filter((item) => item.importance === filter);
+      ? cl.items
+      : cl.items.filter((item) => item.importance === filter);
 
   const confirmedCount = Object.values(statuses).filter((s) => s === '확보 확인').length;
   const riskCount = Object.values(statuses).filter((s) => s === '리스크 발견').length;
@@ -39,23 +51,27 @@ export function ContractChecklist() {
       {/* Filter & Progress Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E2D8] pb-4">
         <div className="flex items-center gap-1 bg-[#F3EFE7] p-1">
-          {(['전체', '필수', '중요'] as const).map((tab) => {
+          {([
+            { key: '전체', label: cl.allTab },
+            { key: '필수', label: cl.essentialLabel },
+            { key: '중요', label: cl.importantLabel },
+          ] as const).map((tab) => {
             const count =
-              tab === '전체'
-                ? CONTRACT_CHECKLIST.length
-                : CONTRACT_CHECKLIST.filter((i) => i.importance === tab).length;
+              tab.key === '전체'
+                ? cl.items.length
+                : cl.items.filter((i) => i.importance === tab.key).length;
             return (
               <button
-                key={tab}
+                key={tab.key}
                 type="button"
-                onClick={() => setFilter(tab)}
+                onClick={() => setFilter(tab.key)}
                 className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  filter === tab
+                  filter === tab.key
                     ? 'bg-white text-[#1E3A8A] shadow-xs'
                     : 'text-[#57534E] hover:text-[#1C1917]'
                 }`}
               >
-                {tab} ({count})
+                {tab.label} ({count})
               </button>
             );
           })}
@@ -63,10 +79,12 @@ export function ContractChecklist() {
 
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums">
           <span className="text-[#15803D]">
-            확보 확인 {confirmedCount}/{CONTRACT_CHECKLIST.length}
+            {cl.confirmedCount} {confirmedCount}/{cl.items.length}
           </span>
           <span className="text-[#57534E]">·</span>
-          <span className="text-[#B91C1C]">리스크 식별 {riskCount}건</span>
+          <span className="text-[#B91C1C]">
+            {cl.riskCount} {riskCount}
+          </span>
         </div>
       </div>
 
@@ -74,6 +92,8 @@ export function ContractChecklist() {
       <div className="divide-y divide-[#E7E2D8] border border-[#E7E2D8] bg-white">
         {visibleItems.map((item, idx) => {
           const currentStatus = statuses[item.id];
+          const impLabel = item.importance === '필수' ? cl.essentialLabel : cl.importantLabel;
+
           return (
             <div
               key={item.id}
@@ -90,7 +110,7 @@ export function ContractChecklist() {
                         item.importance === '필수' ? 'text-[#9A3412]' : 'text-[#1E3A8A]'
                       }`}
                     >
-                      {item.importance}
+                      {impLabel}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{item.category}</span>
@@ -105,7 +125,7 @@ export function ContractChecklist() {
 
               <div className="flex items-center justify-start lg:col-span-3 lg:justify-end">
                 <label className="sr-only" htmlFor={`status-${item.id}`}>
-                  {item.title} 실사 상태
+                  {item.title} {cl.statusAriaPrefix}
                 </label>
                 <select
                   id={`status-${item.id}`}
@@ -120,9 +140,9 @@ export function ContractChecklist() {
                     currentStatus
                   )}`}
                 >
-                  {STATUS_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt} className="bg-white text-[#1C1917]">
-                      {opt}
+                  {STATUS_KEYS.map((opt) => (
+                    <option key={opt.key} value={opt.key} className="bg-white text-[#1C1917]">
+                      {cl.statuses[opt.transKey]}
                     </option>
                   ))}
                 </select>

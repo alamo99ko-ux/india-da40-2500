@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import { FLEET_SHARE_DATA, GROWTH_PROJECTIONS } from '../data/reportData';
+import { Language, TRANSLATIONS } from '../data/i18n';
 
-export function MarketFleetChart() {
+interface MarketFleetChartProps {
+  lang: Language;
+}
+
+export function MarketFleetChart({ lang }: MarketFleetChartProps) {
   const [selectedGrowthIdx, setSelectedGrowthIdx] = useState<number>(1);
-  const activeGrowth = GROWTH_PROJECTIONS[selectedGrowthIdx];
+  const fc = TRANSLATIONS[lang].sec03.fleetChart;
+  const activeGrowth = fc.growthProjections[selectedGrowthIdx];
   const maxFleet = 1850;
 
   return (
@@ -11,22 +16,18 @@ export function MarketFleetChart() {
       {/* Fleet Share Breakdown */}
       <div>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h4 className="text-sm font-semibold text-[#1C1917]">
-            인도 비행교육기관(FTO) 등록 훈련기 구성 (총 385대)
-          </h4>
-          <span className="font-mono text-xs text-[#57534E] tabular-nums">
-            출처: DGCA 등록자료 기반 VT Aircrafts 집계
-          </span>
+          <h4 className="text-sm font-semibold text-[#1C1917]">{fc.title}</h4>
+          <span className="font-mono text-xs text-[#57534E] tabular-nums">{fc.source}</span>
         </div>
 
         {/* Stacked proportional bar */}
         <div className="flex h-9 w-full overflow-hidden border border-[#E7E2D8] bg-[#F3EFE7]">
-          {FLEET_SHARE_DATA.map((item) => (
+          {fc.fleetShareData.map((item) => (
             <div
               key={item.name}
               style={{ width: `${item.sharePct}%`, backgroundColor: item.color }}
               className="flex items-center justify-center transition-opacity duration-200 hover:opacity-90"
-              title={`${item.name}: ${item.count}대 (${item.sharePct}%)`}
+              title={`${item.name}: ${item.count}${fc.unitSuffix} (${item.sharePct}%)`}
             >
               {item.sharePct >= 8 && (
                 <span
@@ -42,7 +43,7 @@ export function MarketFleetChart() {
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#E7E2D8] pt-4 sm:grid-cols-3">
-          {FLEET_SHARE_DATA.map((item) => (
+          {fc.fleetShareData.map((item) => (
             <div key={item.name} className="space-y-1">
               <div className="flex items-center gap-2">
                 <span
@@ -53,7 +54,8 @@ export function MarketFleetChart() {
                 <span className="text-xs font-semibold text-[#1C1917]">{item.name}</span>
               </div>
               <p className="font-mono text-lg font-semibold text-[#1C1917] tabular-nums">
-                {item.count}대{' '}
+                {item.count}
+                {fc.unitSuffix}{' '}
                 <span className="text-xs font-normal text-[#57534E]">({item.sharePct}%)</span>
               </p>
               <p className="text-xs leading-relaxed text-[#57534E]">{item.note}</p>
@@ -66,15 +68,11 @@ export function MarketFleetChart() {
       <div className="border-t border-[#E7E2D8] pt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-semibold text-[#1C1917]">
-              향후 20년 인도 교육용 항공기 보유 대수 전망 (현재 385대 기준)
-            </h4>
-            <p className="mt-0.5 text-xs text-[#57534E]">
-              시나리오를 선택하면 점유율 10% 유지 시 DA40 예상 보유 대수를 확인할 수 있습니다.
-            </p>
+            <h4 className="text-sm font-semibold text-[#1C1917]">{fc.growthTitle}</h4>
+            <p className="mt-0.5 text-xs text-[#57534E]">{fc.growthHint}</p>
           </div>
-          <div className="flex items-center gap-1 bg-[#F3EFE7] p-1">
-            {GROWTH_PROJECTIONS.map((proj, idx) => (
+          <div className="flex flex-wrap items-center gap-1 bg-[#F3EFE7] p-1">
+            {fc.growthProjections.map((proj, idx) => (
               <button
                 key={proj.scenario}
                 type="button"
@@ -92,7 +90,7 @@ export function MarketFleetChart() {
         </div>
 
         <div className="space-y-3">
-          {GROWTH_PROJECTIONS.map((proj, idx) => {
+          {fc.growthProjections.map((proj, idx) => {
             const isActive = idx === selectedGrowthIdx;
             const totalPct = Math.min(100, (proj.fleetAfter20Y / maxFleet) * 100);
             const da40Pct = Math.min(100, (proj.da40At10Pct / maxFleet) * 100);
@@ -113,8 +111,12 @@ export function MarketFleetChart() {
                     {proj.scenario} · {proj.cagr}
                   </span>
                   <span className="font-mono text-xs font-semibold text-[#1C1917] tabular-nums">
-                    20년 후 총 {proj.fleetAfter20Y.toLocaleString()}대 · DA40(10% 가정){' '}
-                    <span className="text-[#1E3A8A]">약 {proj.da40At10Pct}대</span>
+                    {fc.total20YPrefix} {proj.fleetAfter20Y.toLocaleString()}
+                    {fc.unitSuffix} · {fc.da40SharePrefix}{' '}
+                    <span className="text-[#1E3A8A]">
+                      {fc.approxPrefix} {proj.da40At10Pct}
+                      {fc.unitSuffix}
+                    </span>
                   </span>
                 </div>
                 <div className="relative h-3 w-full bg-[#EFEAE0]">
@@ -135,17 +137,16 @@ export function MarketFleetChart() {
         <div className="mt-4 flex flex-col justify-between gap-3 border border-[#E7E2D8] bg-white p-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold text-[#1E3A8A]">
-              선택 시나리오: {activeGrowth.scenario} ({activeGrowth.cagr})
+              {fc.selectedScenarioLabel}: {activeGrowth.scenario} ({activeGrowth.cagr})
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{activeGrowth.note}</p>
           </div>
           <div className="shrink-0 border-t border-[#E7E2D8] pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <p className="text-[11px] text-[#57534E]">20년 차 DA40 보유 추정 (10% 점유 기준)</p>
+            <p className="text-[11px] text-[#57534E]">{fc.estHoldingsLabel}</p>
             <p className="font-mono text-xl font-semibold text-[#1C1917] tabular-nums">
-              {activeGrowth.da40At10Pct}대{' '}
-              <span className="text-xs font-normal text-[#57534E]">
-                (원금회수 369대까지 누적 판매 필요)
-              </span>
+              {activeGrowth.da40At10Pct}
+              {fc.unitSuffix}{' '}
+              <span className="text-xs font-normal text-[#57534E]">{fc.need369Note}</span>
             </p>
           </div>
         </div>

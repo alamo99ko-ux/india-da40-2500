@@ -1,23 +1,27 @@
 import { useState } from 'react';
 import { YearlyProjection } from '../data/reportData';
+import { Language, TRANSLATIONS, formatEok } from '../data/i18n';
 
 interface CumulativeCashflowChartProps {
+  lang: Language;
   yearly: YearlyProjection[];
   simplePaybackYears: number | null;
   discountedPaybackYears: number | null;
 }
 
 export function CumulativeCashflowChart({
+  lang,
   yearly,
   simplePaybackYears,
   discountedPaybackYears,
 }: CumulativeCashflowChartProps) {
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
+  const ct = TRANSLATIONS[lang].sec09.chart;
 
   const maxYear = yearly.length - 1;
   const width = 760;
   const height = 320;
-  const padLeft = 68;
+  const padLeft = 72;
   const padRight = 24;
   const padTop = 26;
   const padBottom = 42;
@@ -69,35 +73,33 @@ export function CumulativeCashflowChart({
         <div className="flex flex-wrap items-center gap-5 text-xs">
           <div className="flex items-center gap-2">
             <span className="inline-block h-0.5 w-5 bg-[#1E3A8A]" />
-            <span className="font-medium text-[#1C1917]">단순 누적 현금흐름 (세후 · 30년 구간)</span>
+            <span className="font-medium text-[#1C1917]">{ct.legendSimple}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[#9A3412]" />
-            <span className="font-medium text-[#1C1917]">할인 누적 NPV (WACC 적용)</span>
+            <span className="font-medium text-[#1C1917]">{ct.legendNpv}</span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
           <span className="text-[#57534E]">
             {activePoint.year === 0
-              ? '초기 시점 (Year 0)'
-              : `${activePoint.year}년차 누적 (${activePoint.cumulativeUnits.toFixed(0)}대)`}
+              ? ct.yearZero
+              : `${activePoint.year}${ct.yearSuffix} (${activePoint.cumulativeUnits.toFixed(0)}${ct.cumPrefix})`}
           </span>
           <span
             className={`font-semibold ${
               activePoint.simpleCumulativeBillion >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
             }`}
           >
-            단순: {activePoint.simpleCumulativeBillion >= 0 ? '+' : ''}
-            {activePoint.simpleCumulativeBillion.toFixed(1)}억
+            {ct.simpleReadout} {formatEok(activePoint.simpleCumulativeBillion, lang, true, true)}
           </span>
           <span
             className={`font-semibold ${
               activePoint.cumulativeNpvBillion >= 0 ? 'text-[#15803D]' : 'text-[#9A3412]'
             }`}
           >
-            할인: {activePoint.cumulativeNpvBillion >= 0 ? '+' : ''}
-            {activePoint.cumulativeNpvBillion.toFixed(1)}억
+            {ct.npvReadout} {formatEok(activePoint.cumulativeNpvBillion, lang, true, true)}
           </span>
         </div>
       </div>
@@ -108,7 +110,7 @@ export function CumulativeCashflowChart({
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full min-w-[540px]"
           role="img"
-          aria-label="영구판매권 30년 누적 현금흐름 및 할인 NPV 추이 차트"
+          aria-label={ct.ariaLabel}
           onMouseLeave={() => setHoveredYear(null)}
         >
           {yTicks.map((tick, idx) => {
@@ -129,7 +131,7 @@ export function CumulativeCashflowChart({
                   textAnchor="end"
                   className="fill-[#78716C] font-mono text-[11px]"
                 >
-                  {tick}억
+                  {formatEok(tick, lang, true, false)}
                 </text>
               </g>
             );
@@ -150,7 +152,7 @@ export function CumulativeCashflowChart({
             textAnchor="end"
             className="fill-[#1C1917] font-sans text-[10px] font-semibold"
           >
-            손익분기선 (0억 원)
+            {ct.breakEvenLine}
           </text>
 
           {[0, 5, 10, 15, 20, 25, 30].map((yr) => (
@@ -161,7 +163,7 @@ export function CumulativeCashflowChart({
               textAnchor="middle"
               className="fill-[#57534E] font-mono text-[11px]"
             >
-              {yr}년{yr === 30 ? '+' : ''}
+              {lang === 'en' ? `Y${yr}${yr === 30 ? '+' : ''}` : `${yr}년${yr === 30 ? '+' : ''}`.replace('년', lang === 'zh' ? '年' : '년')}
             </text>
           ))}
 
