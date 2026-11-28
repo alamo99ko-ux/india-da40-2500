@@ -1,0 +1,6 @@
+{
+  "name": "인도 DA40 독점판매권 투자 분석 보고서",
+  "description": "인도 Diamond DA40 독점판매권(€25M) 투자 타당성, 손익분기점, 시장 전망 및 DCF/IRR 재무 시뮬레이션 보고서",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
